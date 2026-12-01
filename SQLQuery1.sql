@@ -160,3 +160,96 @@ UPDATE Arveldusarve SET saldo = saldo - 1000 WHERE KliendiNr = 201;
 UPDATE Hoiusarve SET saldo = saldo + 1000 WHERE KliendiNr = 201;  
 SELECT * FROM Arveldusarve
 SELECT * FROM Hoiusarve
+
+
+
+
+CREATE TABLE Kohad(
+KohtId int Primary key Not Null,
+Film nvarchar(30),
+Saal int,
+Kogus int
+);
+
+CREATE TABLE Piletid(
+PiletId int Primary key Not Null,
+Film nvarchar(30),
+Hind decimal(10,2),
+Kogus int CHECK (Kogus <= 50)
+);
+
+INSERT INTO Kohad(KohtId, Film, Saal, Kogus)
+VALUES (1, 'Avatar', 1, 40),
+(2, 'Titanic', 2, 30),
+(3, 'Cars', 3, 20);
+
+INSERT INTO Piletid(PiletId, Film, Hind, Kogus)
+VALUES (1, 'Avatar', 10, 10),
+(2, 'Titanic', 8, 20),
+(3, 'Cars', 7, 30);
+
+SELECT * FROM Kohad
+SELECT * FROM Piletid
+
+CREATE PROCEDURE spPiletid
+AS
+BEGIN
+BEGIN TRY 
+BEGIN TRANSACTION;
+
+UPDATE Kohad SET Kogus = Kogus - 5
+WHERE KohtId = 1;
+
+UPDATE Piletid SET Kogus = Kogus +5
+WHERE PiletId = 1;
+
+COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+ROLLBACK TRANSACTION;
+SELECT ERROR_MESSAGE();
+END CATCH
+END;
+GO
+
+SELECT * FROM Kohad
+SELECT * FROM Piletid
+EXEC spPiletid
+SELECT * FROM Kohad
+SELECT * FROM Piletid
+
+ALTER PROCEDURE spPIletid
+AS
+BEGIN
+BEGIN TRY 
+BEGIN TRANSACTION;
+
+UPDATE Kohad SET Kogus = Kogus - 40
+WHERE KohtId = 1;
+
+UPDATE Piletid SET Kogus = Kogus + 40
+WHERE PiletId = 1;
+
+COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH 
+ROLLBACK TRANSACTION;
+SELECT ERROR_MESSAGE();
+END CATCH
+END;
+
+SELECT * FROM Kohad
+SELECT * FROM Piletid
+EXEC spPIletid
+SELECT * FROM Kohad
+SELECT * FROM Piletid
+
+
+UPDATE Kohad SET Kogus = Kogus - 40
+WHERE KohtId = 1;
+UPDATE Piletid SET Kogus = Kogus + 40
+WHERE PiletId = 1;
+
+SELECT * FROM Kohad
+SELECT * FROM Piletid
+
